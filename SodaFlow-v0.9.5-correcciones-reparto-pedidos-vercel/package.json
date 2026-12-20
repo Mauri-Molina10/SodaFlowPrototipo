@@ -1,0 +1,21 @@
+{
+  "name": "sodaflow-admin",
+  "private": true,
+  "version": "0.9.5",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@vitejs/plugin-react": "latest",
+    "vite": "latest",
+    "typescript": "latest",
+    "react": "latest",
+    "react-dom": "latest",
+    "lucide-react": "^0.468.0",
+    "@supabase/supabase-js": "^2.57.0"
+  },
+  "devDependencies": {}
+}

@@ -1,0 +1,44 @@
+# SodaFlow v0.9.5
+
+Prototipo web de gestión para distribuidoras/soderías. React + Vite. Usa datos ficticios y almacenamiento local del navegador; no es todavía un sistema multiempresa conectado a base de datos.
+
+## Ejecutar localmente
+
+Requisitos: Node.js 20 o superior.
+
+```bash
+npm install
+npm run dev
+```
+
+Para compilar:
+
+```bash
+npm run build
+npm run preview
+```
+
+## Publicar en Vercel
+
+1. Subí **el contenido de esta carpeta** al nivel raíz del repositorio GitHub. `package.json`, `index.html`, `src/`, `public/` y `vercel.json` deben quedar directamente en la raíz, no dentro de una subcarpeta adicional.
+2. En Vercel importá ese repositorio.
+3. Framework Preset: Vite (o dejar detección automática).
+4. Root Directory: `./` (raíz del repositorio).
+5. Build Command: `npm run build`.
+6. Output Directory: `dist`.
+7. Install Command: `npm install`.
+
+Si el proyecto se configuró antes apuntando a una subcarpeta, corregí Root Directory a `./` y volvé a desplegar.
+
+## Cambios v0.9.5
+
+- Cancelar pedido cambia el estado a `Cancelado`, muestra el estado rojo y descuenta el saldo pendiente no pagado de la cuenta del cliente.
+- Se quitó la carga inicial separada de envases retornables en el reparto: Soda y Bidón de agua ya se contabilizan en la carga de productos. El cierre conserva el registro de producto lleno sobrante y envases vacíos recuperados.
+- La ficha de cliente distingue el saldo de sifones y bidones, además del total mostrado en el módulo Envases.
+- Al confirmar un pedido se muestra una confirmación verde y se limpian los campos del pedido para empezar uno nuevo.
+
+## Supabase
+
+La estructura de autenticación está preparada en `supabase/schema.sql`. Para activar el login, configurar `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` en las variables de entorno de Vercel y completar la configuración de proveedores y políticas. La demo sin variables permite continuar con el prototipo.
+
+No cargar claves `service_role` en el frontend.
