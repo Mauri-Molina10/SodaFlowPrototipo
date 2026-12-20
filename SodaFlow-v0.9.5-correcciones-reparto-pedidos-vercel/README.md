@@ -42,3 +42,13 @@ Si el proyecto se configuró antes apuntando a una subcarpeta, corregí Root Dir
 La estructura de autenticación está preparada en `supabase/schema.sql`. Para activar el login, configurar `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` en las variables de entorno de Vercel y completar la configuración de proveedores y políticas. La demo sin variables permite continuar con el prototipo.
 
 No cargar claves `service_role` en el frontend.
+
+
+## Cambios de la versión 0.9.7
+- Sesiones de autenticación ubicadas junto al perfil de usuario en la barra lateral.
+- Selector de fecha interactivo en la barra superior.
+- Confirmación de correo redirigida al dominio actual de la aplicación.
+- Datos locales separados por usuario autenticado; la cuenta de demostración `mauri.molina1025@gmail.com` conserva los datos de muestra.
+- Cancelación de pedidos disponible desde Pedidos y reflejada como estado Cancelado; los pedidos cancelados se excluyen de los totales de ventas.
+
+**Nota:** la separación de datos de esta versión se realiza en el almacenamiento local del navegador. Para sincronizar datos entre dispositivos y ofrecer aislamiento multiempresa seguro, todavía se debe conectar la capa de datos a Supabase con políticas RLS.
