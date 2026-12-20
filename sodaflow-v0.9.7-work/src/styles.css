@@ -211,3 +211,40 @@
 /* SodaFlow 0.9.7: fecha interactiva y sesión junto al perfil lateral */
 .date-chip-control{position:relative;cursor:pointer;padding:7px 9px;border:1px solid #e8edf2;border-radius:8px;background:#fff;color:#687f93}.date-chip-control input{border:0;background:transparent;color:#687f93;font:inherit;font-size:10px;outline:none;min-width:112px;cursor:pointer}.date-chip-control input::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.75}.profile-identity-text{min-width:0;flex:1;overflow:hidden}.profile-identity-text b,.profile-identity-text small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.profile-identity-text .session-email{font-size:8px;color:#6f9ab4;margin-top:2px}.profile-logout{width:28px;height:28px;flex:none;border:1px solid #31536d;background:#123654;color:#a9c6d8;border-radius:7px;display:grid;place-items:center}.profile-logout:hover{background:#1a4c6d;color:#fff}.status.danger{background:#fff0f0;color:#c43f48}.auth-session-bar{display:none}
 @media(max-width:560px){.date-chip-control input{min-width:92px;font-size:9px}.date-chip-control{padding:6px}.profile-identity-text .session-email{max-width:145px}}
+
+/* SodaFlow 0.9.10 – confirmaciones y operaciones de entrega */
+.confirm-backdrop{z-index:90;background:rgba(7,25,43,.58);backdrop-filter:blur(5px)}
+.confirm-card{width:min(430px,100%);background:#fff;border:1px solid #e5edf3;border-radius:20px;padding:30px;box-shadow:0 28px 90px rgba(4,27,48,.28);text-align:center;animation:confirmIn .18s ease-out}
+@keyframes confirmIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.confirm-symbol{width:54px;height:54px;border-radius:17px;margin:0 auto 16px;display:grid;place-items:center;background:#e9f7fb;color:#078eae}
+.confirm-symbol.danger{background:#fff0ef;color:#d45c58}
+.confirm-card h2{font:800 20px Manrope,sans-serif;color:#173750;margin:0 0 9px}
+.confirm-card p{font-size:12px;line-height:1.65;color:#7d91a1;margin:0 auto;max-width:330px}
+.confirm-actions{display:flex;justify-content:center;gap:10px;margin-top:24px}
+.confirm-actions .btn{min-width:130px;justify-content:center}
+.order-client-field{position:relative;min-width:0}
+.client-picker{height:47px;display:flex;align-items:center;gap:11px;padding:0 13px;border:1px solid #dce7ee;border-radius:11px;background:linear-gradient(180deg,#fff,#fbfdff);color:#1596b3;box-shadow:0 2px 7px rgba(19,57,83,.035);transition:border-color .18s,box-shadow .18s}
+.client-picker:focus-within{border-color:#25a9c5;box-shadow:0 0 0 4px rgba(37,169,197,.12)}
+.client-picker input{height:100%;flex:1;min-width:0;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;color:#23445c;font-size:12px!important;padding:0!important}
+.client-picker input::placeholder{color:#9aabb8}
+.client-picker-count{white-space:nowrap;padding:5px 8px;border-radius:20px;background:#eef7fa;color:#6d91a2;font-size:9px;font-weight:700}
+.client-picker-results{position:absolute;z-index:35;top:calc(100% - 32px);left:0;right:0;background:#fff;border:1px solid #dfeaf0;border-radius:12px;padding:5px;box-shadow:0 16px 35px rgba(17,52,77,.16);max-height:260px;overflow:auto}
+.client-picker-results button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:9px;border:0;border-radius:8px;background:white;color:#1598b5}
+.client-picker-results button:hover{background:#f1f9fb}
+.client-picker-results button>span:nth-child(2){flex:1;display:grid;gap:3px}
+.client-picker-results b{font-size:11px;color:#24465d}
+.client-picker-results small{font-size:9px;color:#8da0ad}
+.client-picker-results button>svg{color:#27a985}
+.client-picker-results p{padding:10px;margin:0;color:#8498a7;font-size:10px}
+.picker-avatar{width:31px;height:31px;display:grid;place-items:center;border-radius:9px;background:#e8f6fa;color:#128ca9;font-size:10px;font-weight:800}
+.delivery-intro{display:flex;align-items:center;gap:12px;padding:13px;border-radius:12px;background:#f1f9fb;border:1px solid #e1f0f4}
+.delivery-icon{width:42px;height:42px;border-radius:12px;background:#dff3f8;color:#128eac;display:grid;place-items:center}
+.delivery-intro b{display:block;color:#1c4058;font-size:13px}
+.delivery-intro small{display:block;color:#8499a8;font-size:10px;margin-top:4px}
+.delivery-help{margin:0;color:#718797;font-size:11px;line-height:1.55}
+.delivery-return-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.delivery-return-card{padding:13px;border:1px solid #e6edf2;border-radius:11px;background:#fbfdfe;display:grid;gap:10px}
+.delivery-return-card>b{font:800 12px Manrope;color:#24465e}
+.delivery-return-card label{font-size:9px!important}
+.delivery-return-card input{height:36px!important}
+@media(max-width:600px){.confirm-card{padding:24px 19px}.delivery-return-grid{grid-template-columns:1fr}.client-picker-count{display:none}.confirm-actions .btn{min-width:0;flex:1}}
