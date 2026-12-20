@@ -200,6 +200,7 @@ function App({session=null}){
   if(!session||!supabase)return;
   let active=true;
   (async()=>{
+   try{
    setCloudReady(false);setCloudStatus('Conectando con Supabase…');
    const {data:membership,error:membershipError}=await supabase.from('company_members').select('company_id,role').eq('user_id',session.user.id).maybeSingle();
    if(membershipError||!membership){if(active){setCloudStatus('No se encontró una distribuidora asociada a esta cuenta.');setCloudReady(false);}return;}
@@ -208,7 +209,7 @@ function App({session=null}){
    if(!active)return;
    setCloudCompanyId(membership.company_id);
    setCloudRole(membership.role);
-   const stored=new Map((rows||[]).map(row=>[row.record_key,row.payload?.value]));
+   const stored=new globalThis.Map((rows||[]).map(row=>[row.record_key,row.payload?.value]));
    const localMigrations=[];
    // Hidrata lo que ya existe en la nube y migra individualmente cada clave ausente.
    // Así, tener un solo registro previo no impide migrar los demás módulos locales.
@@ -245,6 +246,10 @@ function App({session=null}){
    }
    setCloudReady(true);
    setCloudStatus(localMigrations.length?'Conectado · datos locales migrados':'Conectado · datos sincronizados');
+   }catch(unexpectedError){
+    console.error('Error inesperado durante la sincronización inicial con Supabase',unexpectedError);
+    if(active){setCloudReady(false);setCloudStatus(`Error de conexión: ${unexpectedError?.message||'falló la inicialización'}`);}
+   }
   })();
   return()=>{active=false};
  },[session?.user?.id]);

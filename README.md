@@ -1,4 +1,4 @@
-# SodaFlow v0.10.2
+# SodaFlow v0.10.3
 
 Aplicación web de gestión para distribuidoras/soderías. React + Vite + Supabase Auth + PostgreSQL. Desde v0.10.0 los módulos persistentes se sincronizan con Supabase por distribuidora; el almacenamiento local queda como caché/respaldo del navegador.
 
@@ -125,3 +125,8 @@ La pantalla de acceso incorpora una pestaña **Empleado asignado**. El dueño cr
 Para generar el secreto, usar un generador criptográfico (por ejemplo `openssl rand -hex 32`) y cargar el resultado directamente con `supabase secrets set EMPLOYEE_PIN_PEPPER="VALOR_GENERADO"`. No compartirlo ni guardarlo en GitHub.
 
 El DNI es único entre distribuidoras para que el empleado pueda iniciar sesión sin elegir empresa. Si el mismo DNI ya está registrado en otra distribuidora, el alta se rechazará. El PIN admite de 4 a 8 dígitos; el PIN inicial `0000` se debe cambiar al primer ingreso y no se acepta como PIN personal nuevo. No se almacena ni se muestra el PIN original.
+
+
+## Corrección v0.10.3
+- Corregido conflicto entre el ícono `Map` de Lucide y el constructor nativo `Map` utilizado al hidratar registros desde Supabase.
+- La sincronización inicial ahora captura errores inesperados y muestra el detalle en el estado de conexión, evitando dejar el indicador indefinidamente en “Conectando”.
