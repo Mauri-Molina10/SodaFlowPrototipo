@@ -39,6 +39,6 @@ Si el proyecto se configuró antes apuntando a una subcarpeta, corregí Root Dir
 
 ## Supabase
 
-La estructura de autenticación está preparada en `supabase/schema.sql`. Para activar el login, configurar `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` en las variables de entorno de Vercel y completar la configuración de proveedores y políticas. La demo sin variables permite continuar con el prototipo.
+La estructura de autenticación está preparada en `supabase/schema.sql`. Para activar el login, configurar `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` en las variables de entorno de Vercel y completar la configuración de proveedores y políticas. La demo sin variables permite continuar con el prototipo.
 
 No cargar claves `service_role` en el frontend.
