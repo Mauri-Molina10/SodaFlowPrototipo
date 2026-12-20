@@ -58,3 +58,10 @@ No cargar claves `service_role` en el frontend.
 - La identidad de cada distribuidora inicia sin logotipo precargado; se puede agregar, previsualizar en un recuadro cuadrado o quitar desde Configuración.
 - El botón de cerrar sesión solicita confirmación antes de cerrar la sesión de Supabase.
 - El acceso de empleados mediante DNI + PIN todavía requiere autenticación propia en servidor, asociación de cuenta y políticas RLS por distribuidora; no se simula con validaciones locales inseguras.
+
+
+## Roles de usuario (v0.9.9)
+
+La interfaz incluye tres perfiles: **Dueño** (todos los módulos), **Administrativo** (gestión comercial y financiera, sin administración de usuarios ni configuración general) y **Repartidor** (operación de reparto, clientes, pedidos, rutas, calendario, cobranzas y envases). El formulario de usuario permite registrar DNI y asociar repartidores.
+
+**Límite de seguridad actual:** la administración de roles en la interfaz todavía se guarda en el almacenamiento local del navegador. No debe considerarse un control de acceso multiusuario seguro ni habilita por sí sola el inicio de sesión con DNI. Para producción hay que conectar `company_members` y `app_records` de Supabase a la app, cargar el rol desde la base y aplicar políticas RLS por rol. El SQL base usa ahora los roles `owner`, `administrative` y `delivery`.

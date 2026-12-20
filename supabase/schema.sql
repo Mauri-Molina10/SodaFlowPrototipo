@@ -8,7 +8,7 @@ create table if not exists public.companies (
 create table if not exists public.company_members (
   company_id uuid not null references public.companies(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
-  role text not null default 'admin' check (role in ('admin','employee')),
+  role text not null default 'owner' check (role in ('owner','administrative','delivery')),
   created_at timestamptz not null default now(),
   primary key(company_id,user_id), unique(user_id)
 );
@@ -18,7 +18,7 @@ declare new_company_id uuid; company_name text;
 begin
   company_name := coalesce(nullif(trim(new.raw_user_meta_data->>'company_name'),''), 'Mi distribuidora');
   insert into public.companies(name) values(company_name) returning id into new_company_id;
-  insert into public.company_members(company_id,user_id,role) values(new_company_id,new.id,'admin');
+  insert into public.company_members(company_id,user_id,role) values(new_company_id,new.id,'owner');
   return new;
 end; $$;
 drop trigger if exists on_auth_user_created_company on auth.users;
