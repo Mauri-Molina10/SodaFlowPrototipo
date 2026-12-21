@@ -146,10 +146,16 @@ El DNI es único entre distribuidoras para que el empleado pueda iniciar sesión
 - En reparto se pueden registrar pagos parciales y pagos superiores al saldo; el excedente queda como saldo a favor del cliente.
 
 
-## v0.10.6 — Catálogo compartido por distribuidora
+## v0.10.7 — Catálogo compartido por distribuidora
 
 - Se incorpora `public.company_products`, catálogo central por `company_id`.
 - Dueño/administrativo pueden crear, editar y desactivar productos.
 - Repartidores pueden leer el mismo catálogo de su distribuidora, sin usar productos de demostración.
 - Los cambios del catálogo se actualizan en tiempo real entre sesiones.
 - Ejecutar `supabase/migrations/20261222_company_products.sql` en Supabase SQL Editor antes de desplegar.
+
+
+### v0.10.7 — catálogo compartido
+- El catálogo de `company_products` queda como fuente autoritativa para dueño, administrativo y repartidor.
+- Se evita que snapshots antiguos de `app_records` sobrescriban los productos recién cargados desde Supabase.
+- Las actualizaciones en tiempo real del catálogo se procesan únicamente desde `company_products`.

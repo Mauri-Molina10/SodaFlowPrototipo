@@ -234,11 +234,12 @@ function App({session=null}){
    // Hidrata lo que ya existe en la nube y migra individualmente cada clave ausente.
    // Así, tener un solo registro previo no impide migrar los demás módulos locales.
    for(const key of cloudKeys){
+    // Clientes y productos se hidratan desde sus directorios compartidos dedicados.
+    if(key==='sf-clients'||key==='sf-products')continue;
     if(stored.has(key)){
      cloudSetters[key](stored.get(key));
      continue;
     }
-    if(key==='sf-clients'||key==='sf-products')continue;
     if(membership.role==='delivery'&&!['sf-orders','sf-container-movements','sf-product-defects','sf-active-route','sf-vehicle-load','sf-route-returns','sf-vehicle-container-load','sf-vehicle-container-returns'].includes(key))continue;
     try{
      const localValue=localStorage.getItem(storageKey(key));
@@ -254,9 +255,11 @@ function App({session=null}){
    else if(membership.role!=='delivery'){
     try{const raw=localStorage.getItem(storageKey('sf-clients'));if(raw!==null){const value=JSON.parse(raw);setClients(value);localMigrations.push({company_id:membership.company_id,module:'clients',record_key:'sf-clients',payload:{value},updated_at:new Date().toISOString()});localMigrations.push({company_id:membership.company_id,module:'clients',record_key:'sf-client-directory',payload:{value:value.map(({id,name,phone,zone,address,addresses,observations,status,balance,containers,debtDays})=>({id,name,phone,zone,address,addresses,observations,status,balance,containers,debtDays}))},updated_at:new Date().toISOString()});}}catch(e){console.warn('No se pudieron migrar clientes',e)}
    }
-   if(stored.has('sf-products'))setProductList(stored.get('sf-products'));
-   else if(stored.has('sf-product-directory'))setProductList(stored.get('sf-product-directory'));
-   else if(membership.role!=='delivery'){
+   // company_products es la fuente compartida y autoritativa del catálogo.
+   // No permitir que un snapshot viejo de app_records reemplace el catálogo recién leído.
+   if(!catalogRows.length && membership.role!=='delivery' && stored.has('sf-products'))setProductList(stored.get('sf-products'));
+   else if(!catalogRows.length && membership.role!=='delivery' && stored.has('sf-product-directory'))setProductList(stored.get('sf-product-directory'));
+   else if(!catalogRows.length && membership.role!=='delivery'){
     try{const raw=localStorage.getItem(storageKey('sf-products'));if(raw!==null){const value=JSON.parse(raw);setProductList(value);localMigrations.push({company_id:membership.company_id,module:'products',record_key:'sf-products',payload:{value},updated_at:new Date().toISOString()});localMigrations.push({company_id:membership.company_id,module:'products',record_key:'sf-product-directory',payload:{value:value.map(({id,name,detail,price,stock,unit,color,image,category,active})=>({id,name,detail,price,stock,unit,color,image,category,active}))},updated_at:new Date().toISOString()});}}catch(e){console.warn('No se pudieron migrar productos',e)}
    }
    if(localMigrations.length){
@@ -267,7 +270,10 @@ function App({session=null}){
    setCloudReady(true);
    setCloudStatus(localMigrations.length?'Conectado · datos locales migrados':'Conectado · datos sincronizados');
    realtimeChannel=supabase.channel(`sodaflow-company-${membership.company_id}`)
-    .on('postgres_changes',{event:'*',schema:'public',table:'app_records',filter:`company_id=eq.${membership.company_id}`},payload=>{const row=payload.new;if(!row?.record_key)return;const key=row.record_key;const value=row.payload?.value;if(cloudSetters[key]&&value!==undefined)cloudSetters[key](value);else if(key==='sf-client-directory'&&Array.isArray(value))setClients(value);})
+    .on('postgres_changes',{event:'*',schema:'public',table:'app_records',filter:`company_id=eq.${membership.company_id}`},payload=>{const row=payload.new;if(!row?.record_key)return;const key=row.record_key;const value=row.payload?.value;
+     // El catálogo se actualiza exclusivamente desde company_products (canal dedicado).
+     if(key==='sf-products'||key==='sf-product-directory')return;
+     if(cloudSetters[key]&&value!==undefined)cloudSetters[key](value);else if(key==='sf-client-directory'&&Array.isArray(value))setClients(value);})
     .on('postgres_changes',{event:'*',schema:'public',table:'company_products',filter:`company_id=eq.${membership.company_id}`},async()=>{const {data,error:refreshError}=await supabase.from('company_products').select('product_id,name,detail,price,cost_price,supplier,stock,unit,color,image,category,active,updated_at').eq('company_id',membership.company_id).order('name');if(!refreshError&&active){const next=(data||[]).map(p=>({id:p.product_id,name:p.name,detail:p.detail||'',price:Number(p.price)||0,costPrice:Number(p.cost_price)||0,supplier:p.supplier||'',stock:Number(p.stock)||0,unit:p.unit||'unidades',color:p.color||'blue',image:p.image||'',category:p.category||'General',active:p.active!==false}));setProductList(prev=>JSON.stringify(prev)===JSON.stringify(next)?prev:next);}})
     .subscribe();
    }catch(unexpectedError){
