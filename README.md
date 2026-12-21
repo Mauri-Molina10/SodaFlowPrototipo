@@ -1,10 +1,10 @@
-SodaFlow v0.10.5
+SodaFlow v0.11.0
 
 Cambios: flujo de reparto simplificado para móvil, carga inicial opcional, pedidos rápidos con estado de entrega y pago, auditoría de creador/entregador/cobrador, sincronización en tiempo real de registros compartidos y acceso de solo lectura al nombre/logo de distribuidora para repartidores.
 
 **Migración Supabase adicional:** ejecutar `supabase/migrations/20261221_delivery_company_profile.sql` en SQL Editor para que el rol repartidor pueda leer únicamente el registro de nombre/logo de su empresa.
 
-# SodaFlow v0.10.5
+# SodaFlow v0.11.0
 
 Aplicación web de gestión para distribuidoras/soderías. React + Vite + Supabase Auth + PostgreSQL. Desde v0.10.0 los módulos persistentes se sincronizan con Supabase por distribuidora; el almacenamiento local queda como caché/respaldo del navegador.
 
@@ -40,12 +40,12 @@ Si el proyecto se configuró antes apuntando a una subcarpeta, corregí Root Dir
 
 - Cancelar pedido cambia el estado a `Cancelado`, muestra el estado rojo y descuenta el saldo pendiente no pagado de la cuenta del cliente.
 - Se quitó la carga inicial separada de envases retornables en el reparto: Soda y Bidón de agua ya se contabilizan en la carga de productos. El cierre conserva el registro de producto lleno sobrante y envases vacíos recuperados.
-- La ficha de cliente distingue el saldo de sifones y bidones, además del total mostrado en el módulo Envases.
+- La ficha de cliente distingue el saldo de Soda chica y Bidon 20L, además del total mostrado en el módulo Envases.
 - Al confirmar un pedido se muestra una confirmación verde y se limpian los campos del pedido para empezar uno nuevo.
 
 ## Supabase
 
-La estructura de autenticación está preparada en `supabase/schema.sql`. Para activar el login, configurar `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` en las variables de entorno de Vercel y completar la configuración de proveedores y políticas. La demo sin variables permite continuar con el prototipo.
+La estructura de autenticación está preparada en `supabase/schema.sql`. Para activar el login, configurar `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` en las variables de entorno de Vercel y completar la configuración de proveedores y políticas. La demo sin variables permite continuar con el versión actual.
 
 No cargar claves `service_role` en el frontend.
 
@@ -78,7 +78,7 @@ La interfaz incluye tres perfiles: **Dueño** (todos los módulos), **Administra
 - Las confirmaciones de cierre de sesión y cancelación de pedidos utilizan un diálogo propio de SodaFlow, centrado y adaptado al diseño de la aplicación; ya no dependen del cuadro nativo del navegador.
 - El selector de clientes del creador de pedidos se rediseñó con búsqueda visual, resultados seleccionables y datos de contacto/zona.
 - Se retiró el botón **Preparar recambio completo** del formulario de creación de pedidos. La devolución de envases ahora se registra al confirmar la entrega desde el flujo del repartidor.
-- Al pasar un pedido de **En reparto** a **Entregado**, se abre un formulario para indicar sifones y bidones devueltos en buen estado o rotos, además de observaciones.
+- Al pasar un pedido de **En reparto** a **Entregado**, se abre un formulario para indicar Soda chica y Bidon 20L devueltos en buen estado o rotos, además de observaciones.
 - Al confirmar la entrega, SodaFlow registra los envases llenos entregados con ese pedido y las devoluciones recibidas. Los envases rotos también se descuentan del saldo del cliente y quedan identificados en el historial como **Devuelto roto**. Se valida que la devolución no supere los envases disponibles (saldo previo más los incluidos en el pedido).
 
 ### Flujo operativo de envases
@@ -177,9 +177,22 @@ El DNI es único entre distribuidoras para que el empleado pueda iniciar sesión
 - Renombrado el módulo Envases retornables a Control de stock.
 - Catálogo de productos con existencias editables desde tarjetas y actualización en lote; los campos se reinician al guardar.
 - Descuento automático del inventario al confirmar una entrega, tanto desde el flujo de reparto como desde la acción directa de entrega.
-- Consulta por cliente de sifones y bidones que permanecen en la calle, con filtros.
+- Consulta por cliente de Soda chica y Bidon 20L que permanecen en la calle, con filtros.
 - Se conserva el registro de desperfectos por cliente, producto, cantidad y motivo.
 - Diseño responsive para carga y consulta desde celular.
 
 ### SQL adicional para v0.10.9
 Ejecutar una vez en Supabase SQL Editor el contenido de `supabase/migrations/20261221_update_company_product_stock.sql`. Esta función permite sincronizar solamente el campo `stock` desde la cuenta repartidor; no habilita cambios de precios ni de otros datos del catálogo. Sin esta migración, el descuento de stock se verá localmente en el dispositivo, pero no se sincronizará de forma centralizada entre celulares y PC.
+
+## Actualización de Control de stock
+
+El catálogo permite marcar individualmente qué productos controlan unidades en la calle. El stock del depósito se descuenta al confirmar entregas; las devoluciones en buen estado vuelven a sumar al depósito. Los movimientos manuales de productos retornables también actualizan ambos saldos y conservan el historial por cliente.
+
+Si la base Supabase ya estaba creada antes de esta versión, ejecutar una sola vez en el SQL Editor:
+
+```sql
+alter table public.company_products
+add column if not exists returnable boolean not null default false;
+```
+
+Después publicar la versión actualizada. SodaFlow reconoce como retornables por defecto **Soda chica** y **Bidon 20L**; el resto de los productos queda sin seguimiento en la calle hasta que se active en Control de stock.

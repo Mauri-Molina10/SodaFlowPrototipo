@@ -84,6 +84,8 @@ create table if not exists public.company_products (
   unique(company_id, product_id)
 );
 
+alter table public.company_products add column if not exists returnable boolean not null default false;
+
 create index if not exists company_products_company_active_idx
   on public.company_products(company_id, active, name);
 
