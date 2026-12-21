@@ -146,7 +146,7 @@ El DNI es único entre distribuidoras para que el empleado pueda iniciar sesión
 - En reparto se pueden registrar pagos parciales y pagos superiores al saldo; el excedente queda como saldo a favor del cliente.
 
 
-## v0.10.7 — Catálogo compartido por distribuidora
+## v0.10.9 — Catálogo compartido por distribuidora
 
 - Se incorpora `public.company_products`, catálogo central por `company_id`.
 - Dueño/administrativo pueden crear, editar y desactivar productos.
@@ -155,7 +155,31 @@ El DNI es único entre distribuidoras para que el empleado pueda iniciar sesión
 - Ejecutar `supabase/migrations/20261222_company_products.sql` en Supabase SQL Editor antes de desplegar.
 
 
-### v0.10.7 — catálogo compartido
+### v0.10.9 — catálogo compartido
 - El catálogo de `company_products` queda como fuente autoritativa para dueño, administrativo y repartidor.
 - Se evita que snapshots antiguos de `app_records` sobrescriban los productos recién cargados desde Supabase.
 - Las actualizaciones en tiempo real del catálogo se procesan únicamente desde `company_products`.
+
+
+## v0.10.9
+- Logo completo oscuro en el acceso sobre fondo claro.
+- Importación de clientes desde Excel, CSV y fotos mediante OCR en el navegador, con vista previa editable y omisión de nombres duplicados.
+- Formulario de pago del pedido con importe parcial, método de pago y detalle de saldo restante, adaptado a pantallas móviles.
+
+
+## v0.10.9
+- Logo completo oscuro en el acceso sobre fondo claro.
+- Importación de clientes desde Excel, CSV y fotos mediante OCR en el navegador, con vista previa editable y omisión de nombres duplicados.
+- Formulario de pago del pedido con importe parcial, método de pago y detalle de saldo restante, adaptado a pantallas móviles.
+
+
+## v0.10.9 — Control de stock
+- Renombrado el módulo Envases retornables a Control de stock.
+- Catálogo de productos con existencias editables desde tarjetas y actualización en lote; los campos se reinician al guardar.
+- Descuento automático del inventario al confirmar una entrega, tanto desde el flujo de reparto como desde la acción directa de entrega.
+- Consulta por cliente de sifones y bidones que permanecen en la calle, con filtros.
+- Se conserva el registro de desperfectos por cliente, producto, cantidad y motivo.
+- Diseño responsive para carga y consulta desde celular.
+
+### SQL adicional para v0.10.9
+Ejecutar una vez en Supabase SQL Editor el contenido de `supabase/migrations/20261221_update_company_product_stock.sql`. Esta función permite sincronizar solamente el campo `stock` desde la cuenta repartidor; no habilita cambios de precios ni de otros datos del catálogo. Sin esta migración, el descuento de stock se verá localmente en el dispositivo, pero no se sincronizará de forma centralizada entre celulares y PC.
