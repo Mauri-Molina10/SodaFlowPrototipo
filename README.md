@@ -1,3 +1,9 @@
+SodaFlow v0.10.4
+
+Cambios: flujo de reparto simplificado para móvil, carga inicial opcional, pedidos rápidos con estado de entrega y pago, auditoría de creador/entregador/cobrador, sincronización en tiempo real de registros compartidos y acceso de solo lectura al nombre/logo de distribuidora para repartidores.
+
+**Migración Supabase adicional:** ejecutar `supabase/migrations/20261221_delivery_company_profile.sql` en SQL Editor para que el rol repartidor pueda leer únicamente el registro de nombre/logo de su empresa.
+
 # SodaFlow v0.10.3
 
 Aplicación web de gestión para distribuidoras/soderías. React + Vite + Supabase Auth + PostgreSQL. Desde v0.10.0 los módulos persistentes se sincronizan con Supabase por distribuidora; el almacenamiento local queda como caché/respaldo del navegador.
