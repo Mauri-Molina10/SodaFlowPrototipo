@@ -1,10 +1,10 @@
-SodaFlow v0.10.4
+SodaFlow v0.10.5
 
 Cambios: flujo de reparto simplificado para móvil, carga inicial opcional, pedidos rápidos con estado de entrega y pago, auditoría de creador/entregador/cobrador, sincronización en tiempo real de registros compartidos y acceso de solo lectura al nombre/logo de distribuidora para repartidores.
 
 **Migración Supabase adicional:** ejecutar `supabase/migrations/20261221_delivery_company_profile.sql` en SQL Editor para que el rol repartidor pueda leer únicamente el registro de nombre/logo de su empresa.
 
-# SodaFlow v0.10.3
+# SodaFlow v0.10.5
 
 Aplicación web de gestión para distribuidoras/soderías. React + Vite + Supabase Auth + PostgreSQL. Desde v0.10.0 los módulos persistentes se sincronizan con Supabase por distribuidora; el almacenamiento local queda como caché/respaldo del navegador.
 
@@ -136,3 +136,20 @@ El DNI es único entre distribuidoras para que el empleado pueda iniciar sesión
 ## Corrección v0.10.3
 - Corregido conflicto entre el ícono `Map` de Lucide y el constructor nativo `Map` utilizado al hidratar registros desde Supabase.
 - La sincronización inicial ahora captura errores inesperados y muestra el detalle en el estado de conexión, evitando dejar el indicador indefinidamente en “Conectando”.
+
+
+## SodaFlow v0.10.5 — pedidos compartidos y pagos flexibles
+- Se elimina la asignación fija de pedidos a un repartidor: todos los repartidores ven los pedidos no cancelados, ordenados por zona.
+- Los pedidos registran quién los creó y quién los entregó/cobró.
+- El repartidor inicia la jornada con su nombre de cuenta, no con un empleado de demostración asociado por error.
+- El catálogo de productos conserva una lista de respaldo si la distribuidora aún no publicó su directorio en Supabase.
+- En reparto se pueden registrar pagos parciales y pagos superiores al saldo; el excedente queda como saldo a favor del cliente.
+
+
+## v0.10.6 — Catálogo compartido por distribuidora
+
+- Se incorpora `public.company_products`, catálogo central por `company_id`.
+- Dueño/administrativo pueden crear, editar y desactivar productos.
+- Repartidores pueden leer el mismo catálogo de su distribuidora, sin usar productos de demostración.
+- Los cambios del catálogo se actualizan en tiempo real entre sesiones.
+- Ejecutar `supabase/migrations/20261222_company_products.sql` en Supabase SQL Editor antes de desplegar.
