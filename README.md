@@ -1,10 +1,10 @@
-SodaFlow v0.11.0
+SodaFlow v0.12.0
 
 Cambios: flujo de reparto simplificado para móvil, carga inicial opcional, pedidos rápidos con estado de entrega y pago, auditoría de creador/entregador/cobrador, sincronización en tiempo real de registros compartidos y acceso de solo lectura al nombre/logo de distribuidora para repartidores.
 
 **Migración Supabase adicional:** ejecutar `supabase/migrations/20261221_delivery_company_profile.sql` en SQL Editor para que el rol repartidor pueda leer únicamente el registro de nombre/logo de su empresa.
 
-# SodaFlow v0.11.0
+# SodaFlow v0.12.0
 
 Aplicación web de gestión para distribuidoras/soderías. React + Vite + Supabase Auth + PostgreSQL. Desde v0.10.0 los módulos persistentes se sincronizan con Supabase por distribuidora; el almacenamiento local queda como caché/respaldo del navegador.
 
@@ -196,3 +196,39 @@ add column if not exists returnable boolean not null default false;
 ```
 
 Después publicar la versión actualizada. SodaFlow reconoce como retornables por defecto **Soda chica** y **Bidon 20L**; el resto de los productos queda sin seguimiento en la calle hasta que se active en Control de stock.
+
+
+## Versión 0.12.0 — mejoras operativas
+
+### Cuenta corriente y cobranzas
+- Se separa la deuda pendiente del saldo a favor del cliente (`creditBalance`).
+- Los pagos superiores a la deuda registran el excedente como crédito disponible.
+- El crédito no se aplica automáticamente: el dueño o administrativo puede aplicarlo manualmente desde Cobranzas.
+- La aplicación manual de crédito actualiza los pedidos entregados pendientes de cobro cuando existen pedidos asociados.
+
+### Calendario
+- Las entregas programadas admiten varios productos, cantidades, precios y total estimado.
+- Al llegar la fecha, la programación se convierte en un pedido pendiente una sola vez.
+- La programación no descuenta stock; el inventario se actualiza al confirmar la entrega.
+- La programación convertida conserva su vínculo con el pedido generado.
+
+### Productos y control de stock
+- Se utiliza la propiedad `returnable` del catálogo para decidir qué productos generan movimientos de circulación.
+- Los movimientos automáticos de entrega se generan para todos los productos retornables del pedido, sin limitarse a nombres fijos.
+- Se agregaron controles desplegables y búsqueda por cliente/producto en tablas de circulación, movimientos y desperfectos.
+- El alta y edición de productos incluye la casilla «Producto retornable».
+
+### Repartos y personal
+- Los pedidos entregados dejan de aparecer en la lista operativa de pedidos del reparto, pero permanecen en el historial general.
+- Se incorporó una marca de procesamiento para evitar repetir descuentos de stock al confirmar una entrega.
+- El alta desde Personal y vehículos solicita DNI y crea el acceso mediante la Edge Function `create-employee`, además de vincular el registro operativo.
+
+### Datos y actualización
+- No se requiere una migración SQL nueva: `company_products.returnable` ya está contemplada en `supabase/schema.sql`; los créditos y detalles de calendario se guardan en los registros JSON existentes de `app_records`.
+- Antes de reemplazar el proyecto, conservar una copia del ZIP anterior y no borrar los datos de Supabase ni el almacenamiento local.
+- Para el alta automática de empleados, la Edge Function `create-employee` debe estar desplegada y las variables/secretos de Supabase deben estar configurados.
+
+### Verificación
+- Parseo JSX/JavaScript con TypeScript transpileModule: sin diagnósticos sintácticos.
+- Balance de llaves CSS: correcto.
+- La compilación completa de Vite no pudo ejecutarse en este entorno porque la instalación de dependencias no terminó; validar `npm install` y `npm run build` antes de publicar.
