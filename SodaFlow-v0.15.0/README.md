@@ -1,4 +1,4 @@
-SodaFlow v0.13.0
+SodaFlow v0.16.0
 
 Cambios: flujo de reparto simplificado para móvil, carga inicial opcional, pedidos rápidos con estado de entrega y pago, auditoría de creador/entregador/cobrador, sincronización en tiempo real de registros compartidos y acceso de solo lectura al nombre/logo de distribuidora para repartidores.
 
